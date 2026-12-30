@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><title>Open Road</title>
+<style>
+body{margin:0;overflow:hidden;background:#0d1b24;color:#f4f7f8;font:15px Bahnschrift,"Segoe UI",sans-serif}
+.p{position:fixed;background:#0d1b24cc;border-radius:6px;padding:12px}
+#hud{left:24px;bottom:24px;min-width:260px}#spd{font-size:64px}#rpm{height:8px;background:#e8a33d;width:0}
+#map{position:fixed;right:24px;top:24px;border:2px solid #f4f7f8;border-radius:50%}
+#map.big{inset:5vh 0 0;margin:auto;border-radius:8px}
+#menu{inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding-left:8vw;gap:10px}
+h1{font-size:72px;margin:0}button,select{font:inherit;padding:8px 18px;border:0;border-radius:4px;cursor:pointer}
+#go{background:#e8a33d;font-size:22px}#keys{display:grid;grid-template-columns:repeat(4,auto);gap:4px 10px;align-items:center}
+.p,#menu{backdrop-filter:blur(14px);border:1px solid #ffffff22;font-family:Rajdhani,Inter,Bahnschrift,sans-serif;font-variant-numeric:tabular-nums}
+#menu{inset:24px auto 24px 24px;width:min(400px,80vw);padding:0 32px;background:#0b131bb8;border-radius:16px;overflow:auto;gap:14px}
+h1{font-size:42px;letter-spacing:4px}button,select{background:#ffffff14;color:#f4f7f8;border:1px solid #ffffff30}option{color:#000}#go{background:#3ce89a;color:#06130d;width:100%;font-weight:700}
+#info{position:fixed;left:24px;bottom:24px;padding:10px 18px;border-radius:30px;background:#0b131bcc;opacity:0;transition:opacity .4s}
+#fps{position:fixed;left:24px;top:24px;opacity:.6}#hud{display:none}#map{border-color:#ffffff55}
+#help{display:none;position:fixed;inset:0;margin:auto;width:min(420px,90vw);height:max-content;line-height:2;z-index:5}#help.show{display:block}kbd{border:1px solid #fff6;border-radius:5px;padding:1px 8px}
+#zone{position:fixed;right:24px;top:252px;width:224px;text-align:center;font-size:13px;background:#0b131bcc;border-radius:12px;padding:4px 0}#prompt{display:none;position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#0b131bdd;border:1px solid #3ce89a;border-radius:30px;padding:10px 22px}
+</style>
+<div id="hud" class="p"></div>
+<div id="info"></div><div id="fps"></div><div id="zone"></div><div id="prompt"></div><div id="help" class="p"><div><kbd>W A S D / arrows</kbd> Drive and steer</div><div><kbd>Space</kbd> Handbrake drift</div><div><kbd>W + S</kbd> Burnout</div><div><kbd>F</kbd> Horn</div><div><kbd>N</kbd> Mute</div><div><kbd>L</kbd> Headlights</div><div><kbd>Q / E</kbd> Indicators</div><div><kbd>H</kbd> Hazards</div><div><kbd>C</kbd> Camera</div><div><kbd>T</kbd> Time of day</div><div><kbd>X</kbd> ESC/TCS</div><div><kbd>R</kbd> Reset</div><div><kbd>M</kbd> Big map</div><div><kbd>Esc</kbd> Pause</div></div><canvas id="dial" width="600" height="520" style="position:fixed;right:40px;bottom:40px;width:min(300px,34vw,46vh);height:auto"></canvas><canvas id="map" width="240" height="240"></canvas>
+<div id="menu" class="p"><h1>OPENROAD</h1><div>Fortuner Edition · free roam. Tab shows controls.</div>
+<label>Volume <input id="vm" type="range" value="80"> Horn <input id="vh" type="range" value="70"></label><label><input id="esc" type="checkbox" checked> ESC / traction assist</label><button id="go" disabled>Loading car</button><small>Car model by Ddiaz Design, CC-BY-NC-SA 4.0</small>
+<label>Graphics <select id="gfx"><option>Low<option selected>Medium<option>High</select> (Medium suits UHD 770)</label>
+<label>Time <select id="time"><option>Day<option>Evening<option>Night</select>
+Weather <select id="wx"><option>Clear<option>Cloudy<option>Rain</select></label>
+<div>Controls (click one, then press a new key). Mouse drag looks, wheel zooms.</div><div>W + S held: burnout (add A/D to spin). Space + steer: drift. H: hazards.</div><div>Q/E: indicators. X: ESC. T: time of day.</div><div id="keys"></div></div>
+<div id="err" style="display:none;position:fixed;left:12px;right:12px;top:12px;z-index:99;background:#7a1020;color:#fff;padding:10px;font:14px monospace"></div>
+<script>function showError(m){const e=document.getElementById('err');e.style.display='block';e.textContent='Please screenshot this: '+m}
+onerror=(m,f,l)=>showError(m+' ('+String(f).split('/').pop()+':'+l+')');
+function optional(name,make,fallback){try{return make()}catch(e){console.error(e);showError(name+' was switched off: '+e.message);return fallback}}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script><script src="js/road.js"></script><script src="js/scenery.js"></script><script src="js/physics.js"></script><script src="js/fx.js"></script><script src="js/car.js"></script><script src="js/landmarks.js"></script><script src="js/world.js"></script><script src="js/audio.js"></script><script src="js/extras.js"></script><script src="js/main.js"></script>
